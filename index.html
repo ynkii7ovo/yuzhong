@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101d23'/%3E%3Cpath fill='%23eac37c' d='M28 10h8v5c16 5 8 24 17 28v4H11v-4c9-4 1-23 17-28zM26 50h12a6 6 0 0 1-12 0'/%3E%3C/svg%3E">
-<link rel="modulepreload" href="./parts/chunk-FAVAIQBX.js" fetchpriority="high"><link rel="modulepreload" href="./parts/chunk-3B7VYB23.js" fetchpriority="high"><link rel="modulepreload" href="./game.js" fetchpriority="high" integrity="sha256-INtDsi/G7MLQ5ZhJBNwnnLu2Be25Gk/KSw2DyxtbUaM="><style>*{box-sizing:border-box}
+<link rel="modulepreload" href="./parts/chunk-QRZDMSNM.js" fetchpriority="high"><link rel="modulepreload" href="./parts/chunk-3B7VYB23.js" fetchpriority="high"><link rel="modulepreload" href="./game.js" fetchpriority="high" integrity="sha256-PArLYebfY8q0XUHS1WCDNidxLB8AqNquM9yM+uPcSIs="><style>*{box-sizing:border-box}
 :root{--ink:#0c1519;--text:#efe6d0;--paper:#efe4cb;--dim:#afb7ad;--muted:#98a6a0;--brass:#ad8654;--gold:#efca8b;--bright:#ffdfa3;--edge:#997a4c77;--teal:#7bbbb8;--base:#141f23;--cn:"STKaiti","KaiTi","FangSong","Microsoft YaHei",serif;--han:"SimSun","Songti SC","Noto Serif SC",serif;--ui:"Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--panel:linear-gradient(138deg,#202e30f7 0%,#142125fa 41%,#10181bf9 100%);--size:clamp(14px,.95vw,17px);color-scheme:dark}
 html,body,#app{width:100%;height:100%;padding:0;margin:0;overflow:hidden;background:#071015;color:var(--text);font-family:var(--ui);font-size:var(--size)}
 body.large{--size:clamp(16px,1.15vw,20px)}
@@ -1935,6 +1935,7 @@ p.case-benefit { color:#9edac3 }
 #passage{width:min(88vw,420px);background:linear-gradient(150deg,#213337,#10191d);color:#d6decb;border:1px solid #b09461;text-align:center;padding:26px 28px;box-shadow:0 24px 90px #0009;border-radius:5px;line-height:1.8}
 #passage::backdrop{background:#02080ccf}
 #passage h2{font:500 25px/1.5 "Songti SC","STSong","SimSun",serif;color:#ffe0a9;margin:0 0 12px;letter-spacing:.08em}
+#passage small{display:block;font:14px/1.6 "Microsoft YaHei",sans-serif;color:#ffdf9a;font-variant-numeric:tabular-nums}
 #passage p{font-size:15px;margin:0 0 10px}
 #passage button{margin:10px auto 0}
 #passage button[hidden]{display:none}
@@ -1946,6 +1947,7 @@ p.case-benefit { color:#9edac3 }
 <button id="landing-retry" hidden type="button">重新连接</button>
 </div></section>
 <div id="berth" role="status" hidden></div>
+<script type="application/json" id="arrival-list">["parts/portal-scene-UCDHF5HR.js", "parts/chunk-PMMRG37G.js", "parts/chunk-ETFHJZ2M.js", "parts/chunk-HFG3NB4Q.js", "parts/folios-HYKWFZQV.js"]</script>
 <script>
 (() => {
   const layer = document.getElementById('arrival')
@@ -1963,7 +1965,7 @@ p.case-benefit { color:#9edac3 }
     const script = document.createElement('script')
     script.type = 'module'
     script.src = './game.js' + (attempt ? '?retry=' + attempt : '')
-    script.integrity = 'sha256-INtDsi/G7MLQ5ZhJBNwnnLu2Be25Gk/KSw2DyxtbUaM='
+    script.integrity = 'sha256-PArLYebfY8q0XUHS1WCDNidxLB8AqNquM9yM+uPcSIs='
     script.fetchPriority = 'high'
     slow = setTimeout(() => {
       note.textContent = '还在载入游戏。你可以继续等，或重新连接。'
@@ -1988,17 +1990,60 @@ p.case-benefit { color:#9edac3 }
     }
     document.head.appendChild(script)
   }
-  window.addEventListener('yuzhong:prepared', () => {
-      if ('serviceWorker' in navigator && location.pathname.startsWith('/yuzhong/')) {
-        const sw = navigator.serviceWorker
-        const cold = !sw.controller
-        sw.register('./worker.js', {scope:'./', updateViaCache:'none'}).then(() => sw.ready).then(reg => {
-          if (!cold || !reg.active || !document.querySelector('#app.title')) return
-          berth.textContent = '已备好离线游戏 · 用这个浏览器打开原网址即可继续'
-          berth.hidden = false
-          setTimeout(() => { berth.hidden = true }, 4600)
-        }).catch(() => {})
+  function part(worker, retry) {
+    return new Promise((resolve, reject) => {
+      const port = new MessageChannel()
+      const limit = setTimeout(() => {
+        port.port1.close()
+        reject(Error('资源暂时不可用'))
+      }, 172000)
+      port.port1.onmessage = ({data}) => {
+        clearTimeout(limit)
+        port.port1.close()
+        resolve(data)
       }
+      worker.postMessage({type:'yuzhong-cache',retry},[port.port2])
+    })
+  }
+  async function warm() {
+    const sw = navigator.serviceWorker
+    await sw.register('./worker.js',{scope:'./',updateViaCache:'none'})
+    const reg = await sw.ready
+    const state = document.documentElement.dataset
+    let tries = 0, changed = false, busy = false
+    const next = async () => {
+      if (busy || !navigator.onLine || state.yzOffline === 'ready' || !reg.active) return
+      busy = true
+      try {
+        const status = await part(reg.active, tries > 0)
+        if (!status.total || status.error) throw Error()
+        state.yzCached = status.count + '/' + status.total
+        if (status.added) changed = true
+        if (status.count === status.total) {
+          state.yzOffline = 'ready'
+          window.removeEventListener('online', resume)
+          if (changed) {
+            berth.textContent = '离线游戏已备好 · 下次用同一浏览器打开这个网址即可继续'
+            berth.hidden = false
+            setTimeout(() => { berth.hidden = true }, 4500)
+          }
+          return
+        }
+        if (!status.added) throw Error()
+        state.yzOffline = 'downloading'
+        tries = status.failed ? 1 : 0
+        setTimeout(next, 50)
+      } catch {
+        state.yzOffline = 'paused'
+        if (++tries <= 4) setTimeout(next, 1600 * 2 ** tries)
+      } finally { busy = false }
+    }
+    function resume() { tries = 0; next() }
+    window.addEventListener('online', resume)
+    next()
+  }
+  window.addEventListener('yuzhong:prepared', () => {
+    if ('serviceWorker' in navigator && location.pathname.startsWith('/yuzhong/')) warm().catch(() => {})
   }, {once:true})
   start()
 })()
