@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101d23'/%3E%3Cpath fill='%23eac37c' d='M28 10h8v5c16 5 8 24 17 28v4H11v-4c9-4 1-23 17-28zM26 50h12a6 6 0 0 1-12 0'/%3E%3C/svg%3E">
-<link rel="modulepreload" href="./parts/chunk-KQS4WVLH.js" fetchpriority="high"><link rel="modulepreload" href="./parts/chunk-3B7VYB23.js" fetchpriority="high"><link rel="modulepreload" href="./game-UY6SPSNC.js" fetchpriority="high" integrity="sha256-+zkI9l3mlQB5GG/7yyF6zXyoR6r1U0rRXxhFfkSWW3w="><style>*{box-sizing:border-box}
+<link rel="modulepreload" href="./parts/chunk-7ZAJRC6R.js" fetchpriority="high"><link rel="modulepreload" href="./parts/chunk-3B7VYB23.js" fetchpriority="high"><link rel="modulepreload" href="./game-WATOAZOQ.js" fetchpriority="high" integrity="sha256-R3w6mwDmTyw5s+M6wBUSjMrYcQkyvX3cfMLV3HxnJ+0="><style>*{box-sizing:border-box}
 :root{--ink:#0c1519;--text:#efe6d0;--paper:#efe4cb;--dim:#afb7ad;--muted:#98a6a0;--brass:#ad8654;--gold:#efca8b;--bright:#ffdfa3;--edge:#997a4c77;--teal:#7bbbb8;--base:#141f23;--cn:"STKaiti","KaiTi","FangSong","Microsoft YaHei",serif;--han:"SimSun","Songti SC","Noto Serif SC",serif;--ui:"Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--panel:linear-gradient(138deg,#202e30f7 0%,#142125fa 41%,#10181bf9 100%);--size:clamp(14px,.95vw,17px);color-scheme:dark}
 html,body,#app{width:100%;height:100%;padding:0;margin:0;overflow:hidden;background:#071015;color:var(--text);font-family:var(--ui);font-size:var(--size)}
 body.large{--size:clamp(16px,1.15vw,20px)}
@@ -2428,7 +2428,7 @@ p.case-benefit { color:#9edac3 }
 <button id="landing-retry" hidden type="button">重新连接</button>
 </div></section>
 <div id="berth" role="status" hidden></div>
-<script type="application/json" id="arrival-list">["parts/portal-scene-OIVKZQJJ.js", "parts/chunk-PMMRG37G.js", "parts/chunk-ETFHJZ2M.js", "parts/chunk-HFG3NB4Q.js", "parts/folios-HYKWFZQV.js"]</script>
+<script type="application/json" id="arrival-list">["parts/portal-scene-YLD27AOF.js", "parts/chunk-PMMRG37G.js", "parts/chunk-ETFHJZ2M.js", "parts/chunk-HFG3NB4Q.js", "parts/folios-HYKWFZQV.js"]</script>
 <script>
 (() => {
   const layer = document.getElementById('arrival')
@@ -2445,8 +2445,8 @@ p.case-benefit { color:#9edac3 }
   function start() {
     const script = document.createElement('script')
     script.type = 'module'
-    script.src = './game-UY6SPSNC.js' + (attempt ? '?retry=' + attempt : '')
-    script.integrity = 'sha256-+zkI9l3mlQB5GG/7yyF6zXyoR6r1U0rRXxhFfkSWW3w='
+    script.src = './game-WATOAZOQ.js' + (attempt ? '?retry=' + attempt : '')
+    script.integrity = 'sha256-R3w6mwDmTyw5s+M6wBUSjMrYcQkyvX3cfMLV3HxnJ+0='
     script.fetchPriority = 'high'
     slow = setTimeout(() => {
       note.textContent = '还在载入游戏。你可以继续等，或重新连接。'
@@ -2513,7 +2513,7 @@ p.case-benefit { color:#9edac3 }
         if (!status.total || status.error) throw Error()
         // The controller may still be completing an older background download.
         // Never mark this page ready until our own verified files are available.
-        if (status.shell !== '8921a617dc8ea379f9937806') {
+        if (status.shell !== '2bd7c73cfccbb5f2be3dc173') {
           state.yzOffline = 'updating'
           if (!reg.installing && !reg.waiting && tries<2) reg.update().catch(()=>{})
           if (++tries<=5) setTimeout(next, Math.min(10000, 700*2**tries))
